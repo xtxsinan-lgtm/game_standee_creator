@@ -1,0 +1,296 @@
+{
+  "_comment": "Historical silk/rice-paper mineral-ink unit card preset (5 framing classes + S0-S3 continuous power-law softening).",
+  "ao_color": [
+    0.52,
+    0.44,
+    0.36
+  ],
+  "bloom_tint": [
+    1.05,
+    1.01,
+    0.94
+  ],
+  "body_mass": {
+    "alpha_threshold": 110,
+    "hi_res_height": 280,
+    "kernel_hi": 11,
+    "kernel_lo": 5,
+    "kernel_size": null
+  },
+  "card_size": [
+    160,
+    240
+  ],
+  "default_preset": "S2",
+  "framing": {
+    "cavalry": {
+      "crop_h": 0.78,
+      "fade": 0.25,
+      "head_pad": 0.09,
+      "head_x": 0.3,
+      "horse": true,
+      "nose_x": 0.95
+    },
+    "chariot": {
+      "cx_shift": -0.05,
+      "fade": 0.18,
+      "fit_w": 0.8,
+      "ground": 0.18,
+      "top_frac": 0.16
+    },
+    "infantry": {
+      "crop_h": 0.82,
+      "cx_bias": 0.07,
+      "fade": 0.28,
+      "head_pad": 0.07
+    },
+    "polearm_alt_full_tip": {
+      "_note": "Alternate polearm framing showing full blade tip; verify top-aligned secondary UI slot crops before adopting.",
+      "crop_h": 1.2,
+      "cx_bias": 0.14,
+      "fade": 0.18,
+      "head_pad": 0.39,
+      "wash_y": 0.58
+    },
+    "polearm_infantry": {
+      "_note": "Head-matched bust crop preserving row parity and top-aligned 80.8x76 slot legibility for tall polearms.",
+      "crop_h": 0.83,
+      "cx_bias": 0.07,
+      "fade": 0.28,
+      "head_pad": 0.07
+    },
+    "siege": {
+      "cx_shift": 0.0,
+      "fade": 0.1,
+      "fit_w": 1.04,
+      "ground": 0.26,
+      "top_frac": 0.22,
+      "use_alpha_box": true
+    },
+    "siege_ladder": {
+      "cx_shift": 0.165,
+      "fade": 0.1,
+      "fit_w": 0.73,
+      "ground": 0.26,
+      "top_frac": 0.24,
+      "use_alpha_box": true
+    },
+    "siege_ram": {
+      "cx_shift": 0.085,
+      "fade": 0.1,
+      "fit_w": 0.9,
+      "ground": 0.26,
+      "top_frac": 0.22,
+      "use_alpha_box": true
+    }
+  },
+  "ground_color": [
+    0.46,
+    0.39,
+    0.31
+  ],
+  "kind_rules": {
+    "cavalry_kinds": [
+      "cavalry",
+      "mounted"
+    ],
+    "siege_kinds": [
+      "siege",
+      "artillery",
+      "machine"
+    ],
+    "siege_prefixes": [
+      "siege_"
+    ],
+    "wagon_kinds": [
+      "wagon",
+      "chariot",
+      "vehicle"
+    ]
+  },
+  "method": 6,
+  "output_format": "WEBP",
+  "paper_noise": {
+    "cloud_amp": 0.05,
+    "cloud_base": 0.96,
+    "cloud_blur": 2.5,
+    "cloud_up": 4,
+    "fiber_amp": 0.035,
+    "fiber_blur": 0.7
+  },
+  "paper_rgb": [
+    236,
+    228,
+    210
+  ],
+  "presets": {
+    "S0": {
+      "ao_tight": [
+        4.0,
+        0.22
+      ],
+      "ao_wide": [
+        0.0,
+        0.0
+      ],
+      "base_sigma": 0.0,
+      "bilat_mix": 0.0,
+      "bilat_sc": 0.0,
+      "bloom_mix": 0.0,
+      "bloom_r": 0.0,
+      "clarity_amt": 0.0,
+      "clarity_r": 0.0,
+      "gamma": 0.0,
+      "ink_lift": 0.0,
+      "label": "Raw 2x sharp linework baseline (no softening)",
+      "max_sigma": 0.0,
+      "paper_overlay": 0.0,
+      "ref_lap": 3200.0,
+      "sat_scale": 1.0,
+      "vig_edge": 0.6,
+      "vig_rad": 0.0,
+      "vol_core": 0.0,
+      "vol_relief": 0.0,
+      "warm_shift": 0.0,
+      "wash_alpha": 0.42
+    },
+    "S1": {
+      "ao_tight": [
+        3.6,
+        0.23
+      ],
+      "ao_wide": [
+        11.5,
+        0.12
+      ],
+      "base_sigma": 0.35,
+      "bilat_mix": 0.14,
+      "bilat_sc": 22.0,
+      "bloom_mix": 0.1,
+      "bloom_r": 3.0,
+      "clarity_amt": 0.13,
+      "clarity_r": 8.5,
+      "gamma": 0.3,
+      "ink_lift": 0.045,
+      "label": "Light volumetric softness (crisper lines, subtle wash halo)",
+      "max_sigma": 0.55,
+      "paper_overlay": 0.016,
+      "ref_lap": 3200.0,
+      "sat_scale": 0.98,
+      "vig_edge": 0.58,
+      "vig_rad": 0.07,
+      "vol_core": 0.045,
+      "vol_relief": 0.08,
+      "warm_shift": 0.012,
+      "wash_alpha": 0.44
+    },
+    "S2": {
+      "ao_tight": [
+        4.0,
+        0.26
+      ],
+      "ao_wide": [
+        14.0,
+        0.17
+      ],
+      "base_sigma": 0.47,
+      "bilat_mix": 0.19,
+      "bilat_sc": 25.0,
+      "bloom_mix": 0.17,
+      "bloom_r": 3.8,
+      "clarity_amt": 0.18,
+      "clarity_r": 9.5,
+      "gamma": 0.3,
+      "ink_lift": 0.06,
+      "label": "Balanced paper-bloom relief (default recommended preset)",
+      "max_sigma": 0.65,
+      "paper_overlay": 0.022,
+      "ref_lap": 3200.0,
+      "sat_scale": 0.96,
+      "vig_edge": 0.62,
+      "vig_rad": 0.12,
+      "vol_core": 0.068,
+      "vol_relief": 0.11,
+      "warm_shift": 0.02,
+      "wash_alpha": 0.47
+    },
+    "S3": {
+      "ao_tight": [
+        4.6,
+        0.29
+      ],
+      "ao_wide": [
+        17.5,
+        0.22
+      ],
+      "base_sigma": 0.68,
+      "bilat_mix": 0.28,
+      "bilat_sc": 30.0,
+      "bloom_mix": 0.24,
+      "bloom_r": 5.0,
+      "clarity_amt": 0.21,
+      "clarity_r": 11.0,
+      "gamma": 0.3,
+      "ink_lift": 0.082,
+      "label": "Heavy soft-focus haze & strong antique vignette",
+      "max_sigma": 0.92,
+      "paper_overlay": 0.03,
+      "ref_lap": 3200.0,
+      "sat_scale": 0.93,
+      "vig_edge": 0.68,
+      "vig_rad": 0.19,
+      "vol_core": 0.095,
+      "vol_relief": 0.14,
+      "warm_shift": 0.03,
+      "wash_alpha": 0.51
+    }
+  },
+  "quality": 90,
+  "sepia_ink": [
+    0.155,
+    0.115,
+    0.09
+  ],
+  "sprite_suffix": "_idle",
+  "vignette_color": [
+    0.74,
+    0.67,
+    0.57
+  ],
+  "warm_hi": [
+    1.06,
+    1.02,
+    0.94
+  ],
+  "warm_lo": [
+    0.81,
+    0.76,
+    0.71
+  ],
+  "wash_boost": 1.24,
+  "wash_colors": {
+    "any": [
+      120,
+      108,
+      88
+    ],
+    "empire": [
+      184,
+      72,
+      52
+    ],
+    "nomad": [
+      168,
+      124,
+      58
+    ],
+    "oasis": [
+      62,
+      120,
+      132
+    ]
+  },
+  "wash_default_y": 0.4,
+  "wash_rx": 0.5,
+  "wash_ry": 0.36
+}

@@ -1,0 +1,305 @@
+{
+  "_meta": {
+    "era_anchor": "2nd century BCE frontier strategy (generic reusable template)",
+    "purpose": "Example character portrait spec with sorted keys, framing targets, background layout rotation, and era/style forbidden-term linter rules.",
+    "version": "1.0"
+  },
+  "bg_variants": {
+    "cloud": {
+      "approved_default": true,
+      "label": "Aged parchment with sparse low-contrast scrolling cloud wisps",
+      "layouts": [
+        "Layout A: one airy high scrolling cloud in upper-left, one slender low wisp near right shoulder, clean upper-right border.",
+        "Layout B: single diagonal ribbon cloud sweeping from lower-left behind shoulders toward mid-right, leaving top border clear.",
+        "Layout C: subtle low horizontal mist band behind shoulders only, completely clear open sky above the headgear.",
+        "Layout D: asymmetric right-side layered cloud curl trailing behind right shoulder, wide calm space on upper-left."
+      ],
+      "prompt_clause": {
+        "default": "Flat aged warm parchment (#DBC398) with subtle raw-fiber grain and very sparse, low-contrast pale-sepia (#9A7B56) soft-brushed cloud wisps, leaving the upper top border completely clean and empty."
+      }
+    },
+    "wash": {
+      "label": "Aged parchment with single-hue muted faction halo wash",
+      "prompt_clause": {
+        "default": "Flat aged warm parchment (#D8BA84) with subtle paper grain and a calm muted neutral halo wash behind the shoulders.",
+        "empire": "Flat aged warm parchment (#D8BA84) with subtle paper grain and a restrained muted terracotta halo wash behind the shoulders.",
+        "nomad": "Flat aged warm parchment (#D8BA84) with subtle paper grain and a restrained muted ochre-umber halo wash behind the shoulders.",
+        "oasis": "Flat aged warm parchment (#D8BA84) with subtle paper grain and a restrained muted celadon-slate halo wash behind the shoulders."
+      }
+    }
+  },
+  "characters": {
+    "char_border_warden": {
+      "age_build": "mid 50s, veteran garrison commander, broad steady shoulders",
+      "attire": "right-lapel dark-ochre frontier robe under vertical-laced matte charcoal-iron lamellar breastplate fastened with a plain bronze belt hook",
+      "audit_grade": "C",
+      "courtesy": "West Gate Warden",
+      "face_mood": "calm, weathered creases, resolute eyes, long neat gray-streaked beard",
+      "faction": "empire",
+      "framing": {
+        "eye_y": 0.345,
+        "face_size": 0.152,
+        "scale": 1.02632,
+        "x_left": 0.01282,
+        "y_top": -0.01551
+      },
+      "headgear": "low-proportioned dark-lacquered silk official cap secured with plain linen tie cords",
+      "name": "Warden Chen",
+      "prop_pose": "half-body three-quarter view holding bound bamboo-slip dispatches at chest height",
+      "role": "army",
+      "tags": [
+        "elder",
+        "beard",
+        "low_cap"
+      ]
+    },
+    "char_crimson_envoy": {
+      "age_build": "mid 30s, lean traveled diplomat with upright bearing",
+      "attire": "right-lapel muted cinnabar woven-silk travel robe with narrow geometric ochre collar trim and coarse wool cloak draped over one shoulder",
+      "audit_grade": "C",
+      "courtesy": "Frontier Envoy",
+      "face_mood": "composed, alert gaze, sun-tanned cheekbones, short trimmed mustache",
+      "faction": "empire",
+      "framing": {
+        "eye_y": 0.32,
+        "face_size": 0.15,
+        "scale": 1.04,
+        "x_left": 0.01923,
+        "y_top": -0.03577
+      },
+      "headgear": "authentic low dark-silk official crown cap with subtle ridges and tied chin cord",
+      "name": "Envoy Lin",
+      "prop_pose": "half-body three-quarter view holding an upright bamboo tally staff with three muted yak-tail tassels",
+      "role": "envoy",
+      "tags": [
+        "tall_hat",
+        "diplomat"
+      ]
+    },
+    "char_crimson_general": {
+      "age_build": "early 40s, sinewy seasoned cavalry general",
+      "attire": "matte dark-iron laced lamellar armor over right-lapel faded terracotta tunic, leather throat guard, jade belt hook",
+      "audit_grade": "A",
+      "courtesy": "Vanguard Commander",
+      "face_mood": "fierce, focused brow, wind-scarred jaw, short dark beard",
+      "faction": "empire",
+      "framing": {
+        "eye_y": 0.355,
+        "face_size": 0.156,
+        "scale": 1.0,
+        "x_left": 0.0,
+        "y_top": -0.015
+      },
+      "headgear": "rounded vertical-laced matte iron lamellar helmet with rawhide neck curtain — NO phoenix-wing ear flaps or forehead medallion",
+      "name": "General Zhao",
+      "prop_pose": "half-body three-quarter view with gauntleted hand resting on a straight iron ring-pommel blade — NO curved saber",
+      "role": "army",
+      "tags": [
+        "helmet",
+        "heavy_armor"
+      ]
+    },
+    "char_highland_scout": {
+      "age_build": "late 20s, agile mountain scout of sparse build",
+      "attire": "left-lapel patched sheepskin riding coat over rough olive-ochre wool tunic, stitched rawhide quiver strap",
+      "audit_grade": "B",
+      "courtesy": "Pass Tracker",
+      "face_mood": "watchful narrowed eyes, weather-reddened skin, slight confident smirk",
+      "faction": "nomad",
+      "framing": {
+        "eye_y": 0.33,
+        "face_size": 0.148,
+        "scale": 1.05405,
+        "x_left": 0.02564,
+        "y_top": -0.02103
+      },
+      "headgear": "pointed felt nomad cap with curved tip and narrow dark wool ear-flaps",
+      "name": "Scout Tumen",
+      "prop_pose": "half-body three-quarter view carrying an unstrung composite horn bow across the back",
+      "role": "scout",
+      "tags": [
+        "youth",
+        "pointed_cap"
+      ]
+    },
+    "char_oasis_captain": {
+      "age_build": "late 30s, disciplined female citadel captain",
+      "attire": "calm plain matte slate-teal wool tunic (over 80% unpatterned fabric) with sparse geometric cuff band and small bronze-scale shoulder guard",
+      "audit_grade": "B",
+      "courtesy": "Citadel Captain",
+      "face_mood": "steady determined gaze, poised expression, braided dark hair tucked behind ears",
+      "faction": "oasis",
+      "framing": {
+        "eye_y": 0.36,
+        "face_size": 0.158,
+        "scale": 1.0,
+        "x_left": 0.0,
+        "y_top": -0.01
+      },
+      "headgear": "flat narrow woven pale-celadon headband pinned with a small matte bronze clasp — NO medieval turban",
+      "name": "Captain Naya",
+      "prop_pose": "half-body three-quarter view holding an upright ash-wood spear shaft",
+      "role": "army",
+      "tags": [
+        "female",
+        "barehead_band"
+      ]
+    },
+    "char_oasis_king": {
+      "age_build": "early 40s, shrewd caravan-city ruler",
+      "attire": "plain sand-ochre coarse wool travel cloak fastened with a simple matte bronze ring-pin over a calm muted teal lapel robe",
+      "audit_grade": "A",
+      "courtesy": "Oasis King",
+      "face_mood": "calculating, guarded eyes, lean desert-weathered cheeks, pointed dark beard",
+      "faction": "oasis",
+      "framing": {
+        "eye_y": 0.31,
+        "face_size": 0.154,
+        "scale": 1.01299,
+        "x_left": 0.00641,
+        "y_top": -0.05526
+      },
+      "headgear": "low rounded-conical weathered raw-wool felt cap with flat geometric woven band — NO Arab turban or keffiyeh",
+      "name": "King Suren",
+      "prop_pose": "half-body three-quarter view with hand near a straight bronze-hilted belt dagger — NO curved scimitar",
+      "role": "ruler",
+      "tags": [
+        "ruler",
+        "felt_cap"
+      ]
+    },
+    "char_steppe_khan": {
+      "age_build": "late 40s, imposing northern steppe chieftain",
+      "attire": "left-lapel weathered ochre-umber wool caftan layered with laced rawhide lamellar, wide belt bearing matte bronze stag plaque",
+      "audit_grade": "B",
+      "courtesy": "Steppe Chieftain",
+      "face_mood": "commanding stern gaze, thick eyebrows, heavy mustache and rugged jaw",
+      "faction": "nomad",
+      "framing": {
+        "eye_y": 0.338,
+        "face_size": 0.158,
+        "scale": 1.0,
+        "x_left": 0.0,
+        "y_top": -0.032
+      },
+      "headgear": "rounded-conical stitched felt-and-iron composite steppe war cap with small aged-bronze raptor ornament and narrow dark fur edge",
+      "name": "Khan Arslan",
+      "prop_pose": "half-body three-quarter view gripping a leather bowcase strap and straight iron steppe sword hilt",
+      "role": "ruler",
+      "tags": [
+        "ruler",
+        "fur_trim",
+        "tall_hat"
+      ]
+    }
+  },
+  "forbidden_terms": [
+    {
+      "allow_patterns": [
+        "curved\\s+tip"
+      ],
+      "category": "era_weapon",
+      "pattern": "curved\\s+(?:steppe\\s+|oasis\\s+)?(?:sword|blade|saber|scimitar)",
+      "reason": "Deeply curved sabers are anachronistic for this era anchor; use straight blades.",
+      "regex": true,
+      "severity": "error"
+    },
+    {
+      "category": "era_weapon",
+      "pattern": "saber",
+      "reason": "Replace saber with straight single- or double-edged sword.",
+      "severity": "error"
+    },
+    {
+      "category": "era_headgear",
+      "pattern": "turban",
+      "reason": "Avoid medieval wrapped turbans; use low felt caps or flat narrow woven headbands.",
+      "severity": "error"
+    },
+    {
+      "category": "era_headgear",
+      "pattern": "keffiyeh",
+      "reason": "Avoid medieval/modern wrapped keffiyeh head-cloths.",
+      "severity": "error"
+    },
+    {
+      "category": "era_headgear",
+      "pattern": "phoenix-wing",
+      "reason": "Avoid later dramatic opera phoenix-wing helmets; use vertical-laced lamellar helmets.",
+      "severity": "error"
+    },
+    {
+      "category": "era_armor",
+      "pattern": "chainmail",
+      "reason": "Use laced lamellar or small-scale armor instead of later widespread mail.",
+      "severity": "error"
+    },
+    {
+      "category": "era_attire",
+      "pattern": "belt buckle",
+      "reason": "Replace modern prong belt buckles with antique belt hooks or animal-style plaques.",
+      "severity": "error"
+    },
+    {
+      "category": "era_emblem",
+      "pattern": "wolf emblem",
+      "reason": "Avoid much later Turkic wolf-head totems; use stag, ibex, or raptor plaques.",
+      "severity": "error"
+    },
+    {
+      "category": "style_drift",
+      "pattern": "ligne-claire",
+      "reason": "Causes uniform black digital vector outlines instead of hand-brushed calligraphic ink.",
+      "severity": "error"
+    },
+    {
+      "category": "style_drift",
+      "pattern": "cel-shading",
+      "reason": "Triggers flat modern comic shading instead of matte mineral pigment granulation.",
+      "severity": "error"
+    },
+    {
+      "category": "style_drift",
+      "pattern": "glossy|chrome|neon",
+      "reason": "Avoid specular metallic shine, plastic gradients, or neon saturation.",
+      "regex": true,
+      "severity": "error"
+    }
+  ],
+  "framing_targets": {
+    "max_eye_y_dev": 0.016,
+    "max_scale": 1.25,
+    "min_scale": 1.0,
+    "raw_aspect": 0.75,
+    "target_eye_y": 0.37,
+    "target_face_size": 0.156
+  },
+  "pilot_ids": [
+    "char_crimson_general",
+    "char_crimson_envoy",
+    "char_steppe_khan",
+    "char_highland_scout",
+    "char_oasis_king",
+    "char_oasis_captain"
+  ],
+  "style_anchor": {
+    "approved_format_keep": "3:4 vertical half-body bust portrait (head, shoulders, upper torso to mid-rib), subject fills lower edge cleanly without floating fadeout, zero text, zero seals, zero painted frames.",
+    "avoid_explicit": [
+      "uniform thick pure-black digital pen outlines or comic ligne-claire strokes",
+      "glossy specular metallic highlights, chrome armor, or plastic 3D gradients",
+      "high-contrast dark decorative vector clouds or smoky battle explosions",
+      "any text, stamps, watermarks, red seals, or painted borders"
+    ],
+    "linework": "Organic, hand-brushed fine warm sepia-ink outlines (#3A2B1F) drawn with soft calligraphic thick-thin tapering.",
+    "palette": {
+      "backdrop_base": "#DBC398",
+      "default": "warm ochre (#C29B62), matte bronze (#9D7D4D), slate-charcoal (#4E4A45)",
+      "empire": "muted cinnabar terracotta (#9E4C36), matte slate-iron (#5C676B), charcoal lacquer (#2B2019)",
+      "ink_line": "#3A2B1F",
+      "nomad": "raw ochre-umber (#8E5C34), weathered dark fur (#4E3D30), matte aged bronze (#9E7F48)",
+      "oasis": "mineral celadon-turquoise (#4F7775), warm sandstone ochre (#C29B62), muted terracotta (#A25A40)"
+    },
+    "project_context": "Antique silk-mural strategy game character bust portrait",
+    "shading_and_detail": "Low-saturation chalky matte mineral-pigment watercolor washes with subtle pigment granulation and gentle warm facial blush."
+  }
+}

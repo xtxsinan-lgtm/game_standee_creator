@@ -1,0 +1,240 @@
+{
+  "_comment": "Theme-agnostic neutral slate-card template for fantasy, sci-fi, or realistic 2D strategy unit cards.",
+  "ao_color": [
+    0.34,
+    0.36,
+    0.42
+  ],
+  "bloom_tint": [
+    1.02,
+    1.02,
+    1.04
+  ],
+  "body_mass": {
+    "alpha_threshold": 110,
+    "hi_res_height": 280,
+    "kernel_hi": 11,
+    "kernel_lo": 5,
+    "kernel_size": null
+  },
+  "card_size": [
+    160,
+    240
+  ],
+  "default_preset": "S1",
+  "framing": {
+    "cavalry": {
+      "crop_h": 0.78,
+      "fade": 0.24,
+      "head_pad": 0.09,
+      "head_x": 0.3,
+      "horse": true,
+      "nose_x": 0.94
+    },
+    "chariot": {
+      "cx_shift": 0.0,
+      "fade": 0.16,
+      "fit_w": 0.88,
+      "ground": 0.2,
+      "top_frac": 0.18
+    },
+    "infantry": {
+      "crop_h": 0.84,
+      "cx_bias": 0.06,
+      "fade": 0.24,
+      "head_pad": 0.07
+    },
+    "siege": {
+      "cx_shift": 0.0,
+      "fade": 0.1,
+      "fit_w": 1.04,
+      "ground": 0.24,
+      "top_frac": 0.22,
+      "use_alpha_box": true
+    }
+  },
+  "ground_color": [
+    0.3,
+    0.32,
+    0.38
+  ],
+  "kind_rules": {
+    "cavalry_kinds": [
+      "cavalry",
+      "mounted",
+      "beast"
+    ],
+    "siege_kinds": [
+      "siege",
+      "artillery",
+      "mech",
+      "machine"
+    ],
+    "siege_prefixes": [
+      "siege_",
+      "art_",
+      "mech_"
+    ],
+    "wagon_kinds": [
+      "wagon",
+      "chariot",
+      "vehicle",
+      "tank"
+    ]
+  },
+  "method": 6,
+  "output_format": "WEBP",
+  "paper_noise": {
+    "cloud_amp": 0.035,
+    "cloud_base": 0.97,
+    "cloud_blur": 3.0,
+    "cloud_up": 4,
+    "fiber_amp": 0.018,
+    "fiber_blur": 0.8
+  },
+  "paper_rgb": [
+    220,
+    224,
+    230
+  ],
+  "presets": {
+    "S0": {
+      "ao_tight": [
+        3.5,
+        0.2
+      ],
+      "ao_wide": [
+        0.0,
+        0.0
+      ],
+      "base_sigma": 0.0,
+      "bilat_mix": 0.0,
+      "bilat_sc": 0.0,
+      "bloom_mix": 0.0,
+      "bloom_r": 0.0,
+      "clarity_amt": 0.0,
+      "clarity_r": 0.0,
+      "gamma": 0.0,
+      "ink_lift": 0.0,
+      "label": "Raw crisp downsample baseline",
+      "max_sigma": 0.0,
+      "paper_overlay": 0.0,
+      "ref_lap": 3200.0,
+      "sat_scale": 1.0,
+      "vig_edge": 0.45,
+      "vig_rad": 0.0,
+      "vol_core": 0.0,
+      "vol_relief": 0.0,
+      "warm_shift": 0.0,
+      "wash_alpha": 0.36
+    },
+    "S1": {
+      "ao_tight": [
+        3.5,
+        0.24
+      ],
+      "ao_wide": [
+        11.0,
+        0.13
+      ],
+      "base_sigma": 0.34,
+      "bilat_mix": 0.12,
+      "bilat_sc": 20.0,
+      "bloom_mix": 0.08,
+      "bloom_r": 2.8,
+      "clarity_amt": 0.14,
+      "clarity_r": 8.5,
+      "gamma": 0.28,
+      "ink_lift": 0.025,
+      "label": "Clean satin volumetric finish (default for sci-fi/fantasy)",
+      "max_sigma": 0.52,
+      "paper_overlay": 0.008,
+      "ref_lap": 3200.0,
+      "sat_scale": 1.0,
+      "vig_edge": 0.48,
+      "vig_rad": 0.06,
+      "vol_core": 0.04,
+      "vol_relief": 0.08,
+      "warm_shift": 0.0,
+      "wash_alpha": 0.4
+    },
+    "S2": {
+      "ao_tight": [
+        4.0,
+        0.27
+      ],
+      "ao_wide": [
+        14.0,
+        0.18
+      ],
+      "base_sigma": 0.46,
+      "bilat_mix": 0.18,
+      "bilat_sc": 24.0,
+      "bloom_mix": 0.14,
+      "bloom_r": 3.6,
+      "clarity_amt": 0.18,
+      "clarity_r": 9.5,
+      "gamma": 0.3,
+      "ink_lift": 0.04,
+      "label": "Painterly soft-relief finish",
+      "max_sigma": 0.64,
+      "paper_overlay": 0.014,
+      "ref_lap": 3200.0,
+      "sat_scale": 0.97,
+      "vig_edge": 0.54,
+      "vig_rad": 0.11,
+      "vol_core": 0.06,
+      "vol_relief": 0.11,
+      "warm_shift": 0.0,
+      "wash_alpha": 0.44
+    }
+  },
+  "quality": 90,
+  "sepia_ink": [
+    0.09,
+    0.1,
+    0.13
+  ],
+  "sprite_suffix": "_idle",
+  "vignette_color": [
+    0.66,
+    0.69,
+    0.75
+  ],
+  "warm_hi": [
+    1.03,
+    1.03,
+    1.05
+  ],
+  "warm_lo": [
+    0.78,
+    0.8,
+    0.86
+  ],
+  "wash_boost": 1.18,
+  "wash_colors": {
+    "any": [
+      118,
+      124,
+      134
+    ],
+    "faction_alpha": [
+      68,
+      118,
+      176
+    ],
+    "faction_beta": [
+      180,
+      78,
+      68
+    ],
+    "faction_gamma": [
+      74,
+      146,
+      114
+    ]
+  },
+  "wash_default_y": 0.42,
+  "wash_rx": 0.52,
+  "wash_ry": 0.38
+}

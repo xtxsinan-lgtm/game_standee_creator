@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "game-standee-creator"
+version = "0.1.0"
+description = "Theme-agnostic AI Agent Skill and deterministic Python/HTML5 toolchain for 2D game unit cards and character bust portraits / standees."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+gemini = [
+    "google-genai>=1.0",
+]
