@@ -155,6 +155,8 @@ python3 scripts/make_portrait_bench.py \
 ### Prompt & Framing Guardrails
 - **Clean top border clause**: Always instruct `bg_variants` to leave the upper top border clean and empty so `extend_top_backdrop()` (`y_top < 0`) never exposes a flat-clipped dark cloud or ornament seam. If a raw image already has a clipped edge cloud, patch it via normalized `framing.heal_top_poly` (`>= 3` `[x, y]` vertices).
 - **Cutout white-collar & beard protection**: Use `--cutout magenta` / `green` (neutral-saturation guard keeps white collars, gray beards, warm skin, and dark ink opaque) or `--cutout border` (exterior-only flood fill leaves interior white garments 100% untouched).
+- **VN / RPG Expression Packs & Multi-Mask Safe Zones (`gsc.py audit-expressions`)**: Generate emotion variants (`neutral`, `angry`, `sad`, `happy`) via **localized face-only mask inpainting** over the locked neutral master (never from scratch!). Run `python3 gsc.py audit-expressions --neutral hero_neutral.webp --variants hero_angry.webp hero_happy.webp` to guarantee identical canvas anchors (`outside_rgb_mae <= 3.0`), genuine facial delta (`face_rgb_mae >= 2.5`), circular/hex avatar survival, bottom-30% VN dialogue-box clearance, and silhouette luminance separation.
+- **Steam 2026 AI Disclosure**: Log model & prompt provenance for player-facing AI-generated portraits/standees in your release ledger.
 - **UI integration**: Serve portraits via the sorted `manifest.json` using fail-closed ID validation (unknown IDs fall back cleanly to emblem/glyph with zero 404s) and CSS `object-fit: cover; object-position: center 14%` across all frame sizes.
 
 ---

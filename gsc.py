@@ -47,6 +47,10 @@ ROUTES: dict[str, tuple[Path, str]] = {
         SCRIPTS / "audit_portraits.py",
         "Run eye-line span, face-size ratio, seam/alpha fringe QA gate & ruler contact sheet",
     ),
+    "audit-expressions": (
+        SCRIPTS / "audit_expressions.py",
+        "Audit VN/RPG expression packs (outside-face freeze), circular/VN safe zones & silhouette contrast",
+    ),
     "portrait-bench": (
         SCRIPTS / "make_portrait_bench.py",
         "Build standalone HTML5 Spacebar A/B flip + horizontal eye-line ruler portrait bench",
@@ -64,6 +68,7 @@ ORDERED_COMMANDS = (
     "lint-portraits",
     "portraits",
     "audit-portraits",
+    "audit-expressions",
     "portrait-bench",
     "install",
 )

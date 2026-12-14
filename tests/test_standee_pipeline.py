@@ -668,6 +668,39 @@ class TestStandeePipeline(unittest.TestCase):
             self.assertFalse(dst.exists() or dst.is_symlink())
             self.assertTrue((sibling / "SKILL.md").is_file())
 
+    def test_08_expression_pack_safezone_and_contrast_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # Base neutral portrait (120x160 RGBA cutout on dark & parchment backgrounds)
+            base = np.zeros((160, 120, 4), dtype=np.uint8)
+            base[22:86, 36:84] = (210, 175, 145, 255)   # face
+            base[86:155, 22:98] = (70, 52, 42, 255)     # torso
+            base[45:52, 48:56] = (30, 24, 20, 255)      # left eye
+            base[45:52, 64:72] = (30, 24, 20, 255)      # right eye
+            base[68:72, 50:70] = (140, 70, 65, 255)     # neutral mouth
+            p_neu = root / "hero_neutral.png"
+            Image.fromarray(base, "RGBA").save(p_neu)
+
+            # Good angry variant: ONLY inside face box changes
+            angry = base.copy()
+            angry[40:44, 46:58] = (20, 16, 14, 255)
+            angry[40:44, 62:74] = (20, 16, 14, 255)
+            angry[64:76, 46:74] = (180, 45, 40, 255)
+            p_ang = root / "hero_angry.png"
+            Image.fromarray(angry, "RGBA").save(p_ang)
+
+            r_ok = run_cli(GSC, "audit-expressions", "--neutral", str(p_neu), "--variants", str(p_ang), "--eye-y", "0.31")
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr + r_ok.stdout)
+
+            # Bad variant: outfit color morphed outside face box -> MUST FAIL
+            bad = angry.copy()
+            bad[95:145, 30:90] = (20, 160, 220, 255)
+            p_bad = root / "hero_morphed.png"
+            Image.fromarray(bad, "RGBA").save(p_bad)
+            r_bad = run_cli(GSC, "audit-expressions", "--neutral", str(p_neu), "--variants", str(p_bad), "--eye-y", "0.31")
+            self.assertNotEqual(r_bad.returncode, 0)
+            self.assertIn("outside-face drift", r_bad.stdout + r_bad.stderr)
+
     def _assert_valid_standalone_html(self, path: Path, must_contain: tuple[str, ...]) -> None:
         txt = path.read_text(encoding="utf-8")
         self.assertNotIn("<script src=\"http", txt.lower())
