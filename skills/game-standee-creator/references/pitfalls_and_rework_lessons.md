@@ -4,7 +4,7 @@ Every entry below comes directly from real multi-pass production rework across *
 
 ---
 
-## Part I — Unit Cards (兵牌 · 9 Real Pitfalls)
+## Part I — Unit Cards (兵牌 · 11 Real Pitfalls)
 
 ### UC-01 · Stale Worktree Cutting a Retired Character Version
 - **Symptom**: After resyncing cards in an older parallel branch, `cb_han_crossbow` flipped back to a retired bearded alternate version that had already been rejected by the player (`D-281`, commit `cae7170c`).
@@ -59,6 +59,18 @@ Every entry below comes directly from real multi-pass production rework across *
 ### UC-09 · Visual Preference Leakage ("Soft Volumetric Haze" Escaping `cards/`)
 - **Symptom**: Risk of applying the player's approved "softer, hazy 3D" card aesthetic globally to maps, HUD icons, portraits, or city panoramas, blurring crisp hand-painted ink assets.
 - **Permanent Fix**: Document and enforce strict scope isolation: `stylize_figure()` presets apply **exclusively** inside `cards/`.
+
+### UC-10 · Oblique Top-Down Combat Sprites Degrading Unit Cards & Post-Decoupling Gear Drift
+- **Symptom**:
+  1. When battlefield combat sprites upgraded from eye-level side view to a **35° oblique top-down camera**, re-cutting `cards/` directly from combat sprites produced squashed torsos, obscured faces, and poor readability across 26 cards.
+  2. After decoupling `card_sources/` to preserve eye-level card masters, a subsequent combat animation revision changed rider bowcase/quiver/spare-javelin layouts on 5 cavalry units, leaving the decoupled eye-level cards out of sync with battlefield gear.
+- **Permanent Fix**: Keep dedicated eye-level / 3/4 `card_sources/` masters as the default `--sprites-dir` whenever combat sprites use an oblique top-down angle (requiring an explicit opt-in flag to cut from combat sprites), **and** treat every combat weapon/armor/tack revision as a mandatory trigger to update matching `card_sources/` masters and re-render cards in the same pass.
+
+### UC-11 · Whole-Silhouette Non-Infantry Framing Shrinking Figures vs. Infantry Row Parity
+- **Symptom**: Fitting full-length cavalry horses, full war beasts, horse-drawn wagons with empty shafts, 4-crew catapults, and flat ground-resting scaling ladders into `80×120` cards made non-infantry cards look tiny beside bust-framed infantry, while flat ladders collapsed into thin horizontal sticks. Also, trapped opaque white pixels between spoked wagon wheels leaked onto the warm paper wash once zoomed in.
+- **Permanent Fix**:
+  - Use `crop_w_frac` / `crop_y0_frac` + `fade_end` in `build_unit_cards.py` to align figure/chassis scale across all classes: zoomed cavalry bust (`crop_h = 0.58`, `head_x = 0.28–0.29` clearing top-left badge, `nose_x = 1.02`, chest-level `fade_end = 0.96, fade = 0.38`), tight beast bust (`fade_end = 0.89`), body-only wagon crop (excluding horses/shafts + cleaning trapped spoke pixels), timber-frame-only catapult crop (~`1.9×` larger), front-head + front-2-crew battering ram crop, and **raised diagonal deploy/clash poses** for scaling ladders instead of flat ground props.
+  - Resolve `kind_of()` by `sprite_id` before `unit_id` so faction-reskinned siege variants sharing a `unit_id` can carry independent crop windows; lock canonical wash faction by sprite prefix when factions share `sprite_id_by_faction` entries.
 
 ---
 

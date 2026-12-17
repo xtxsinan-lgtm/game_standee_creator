@@ -115,6 +115,31 @@ def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
     return out
 
 
+def _validate_framing_entry(fk: str, fr: dict[str, Any]) -> None:
+    """Fail-closed validation for a single framing specification."""
+    if not isinstance(fr, dict):
+        raise ValueError(f"Framing entry for {fk!r} must be a JSON object")
+    if "crop_w_frac" in fr:
+        cwf = fr["crop_w_frac"]
+        if not (isinstance(cwf, (list, tuple)) and len(cwf) == 2):
+            raise ValueError(f"Invalid crop_w_frac for {fk!r}: expected 2-element [fx0, fx1], got {cwf!r}")
+        fx0, fx1 = float(cwf[0]), float(cwf[1])
+        if not (np.isfinite(fx0) and np.isfinite(fx1) and fx1 > fx0):
+            raise ValueError(f"Invalid crop_w_frac for {fk!r}: require finite fx0 ({fx0}) < fx1 ({fx1})")
+    if "crop_y0_frac" in fr:
+        cy0 = float(fr["crop_y0_frac"])
+        if not np.isfinite(cy0):
+            raise ValueError(f"Invalid crop_y0_frac for {fk!r}: must be finite, got {cy0!r}")
+    if "fade_end" in fr:
+        fe = float(fr["fade_end"])
+        if not (np.isfinite(fe) and 0.0 < fe <= 1.0):
+            raise ValueError(f"Invalid fade_end for {fk!r}: require 0 < fade_end <= 1.0, got {fe!r}")
+    if fr.get("horse"):
+        hx, nx = float(fr.get("head_x", 0.30)), float(fr.get("nose_x", 0.95))
+        if not (0.0 < hx < nx <= 1.05):
+            raise ValueError(f"Invalid cavalry framing for {fk!r}: require 0 < head_x ({hx}) < nose_x ({nx}) <= 1.05")
+
+
 def load_card_config(config_path: Path | None) -> dict[str, Any]:
     """Load and validate unit card config JSON merged over defaults (fail-closed)."""
     cfg = copy.deepcopy(DEFAULT_CONFIG)
@@ -133,10 +158,7 @@ def load_card_config(config_path: Path | None) -> dict[str, Any]:
     if "any" not in cfg["wash_colors"]:
         raise ValueError("wash_colors must contain an 'any' fallback entry")
     for fk, fr in cfg["framing"].items():
-        if fr.get("horse"):
-            hx, nx = float(fr.get("head_x", 0.30)), float(fr.get("nose_x", 0.95))
-            if not (0.0 < hx < nx <= 1.0):
-                raise ValueError(f"Invalid cavalry framing for {fk!r}: require 0 < head_x ({hx}) < nose_x ({nx}) <= 1.0")
+        _validate_framing_entry(fk, fr)
     ks_opt = cfg["body_mass"].get("kernel_size")
     if ks_opt is not None and (int(ks_opt) < 1 or int(ks_opt) % 2 == 0):
         raise ValueError(f"body_mass.kernel_size must be a positive odd integer, got {ks_opt}")
@@ -203,18 +225,25 @@ def iter_card_specs(units: dict[str, dict[str, Any]]) -> list[tuple[str, dict[st
     return out
 
 
-def kind_of(uid: str, spec: dict[str, Any], cfg: dict[str, Any]) -> str:
-    """Resolve framing key for `uid` (explicit override first, then category rules)."""
-    if uid in cfg["framing"]:
+def kind_of(uid: str, spec: dict[str, Any], cfg: dict[str, Any], sprite_id: str | None = None) -> str:
+    """Resolve framing key (per-sprite override, then per-unit override, then category rules)."""
+    framing = cfg["framing"]
+    if sprite_id and sprite_id in framing:
+        return sprite_id
+    if uid in framing:
         return uid
     rules = cfg.get("kind_rules") or {}
     raw_kind = str(spec.get("kind") or "").lower()
     if any(uid.startswith(pref) for pref in rules.get("siege_prefixes", ("siege_",))) or spec.get("is_machine") or raw_kind in rules.get("siege_kinds", ("siege",)):
         return "siege"
+    if (spec.get("is_beast") or raw_kind in rules.get("beast_kinds", ())) and "beast" in framing:
+        return "beast"
     if raw_kind in rules.get("wagon_kinds", ("wagon", "chariot", "vehicle")):
         return "chariot"
     if float(spec.get("horses", 0) or 0) > 0 or raw_kind in rules.get("cavalry_kinds", ("cavalry", "mounted")):
         return "cavalry"
+    if raw_kind and raw_kind in framing:
+        return raw_kind
     return "infantry"
 
 
@@ -261,8 +290,15 @@ def crop_window(
 ) -> tuple[float, float, float, float]:
     """Compute source-image crop box `(x0, y0, x1, y1)` (may extend outside bounds)."""
     fr = framing_override if framing_override is not None else cfg["framing"][kind]
+    if framing_override is not None:
+        _validate_framing_entry(kind, fr)
     cw, ch = cfg["card_size"]
     aspect = float(cw) / float(ch)
+    if "crop_w_frac" in fr:
+        fx0, fx1 = float(fr["crop_w_frac"][0]), float(fr["crop_w_frac"][1])
+        x0, x1 = fig.width * fx0, fig.width * fx1
+        y0 = fig.height * float(fr.get("crop_y0_frac", 0.0))
+        return float(x0), float(y0), float(x1), float(y0 + (x1 - x0) / aspect)
     mass = body_mass(fig, cfg)
     hx, top, bot, left, right = head_anchor(mass)
 
@@ -412,8 +448,10 @@ def make_card(
     cw, ch = cfg["card_size"]
     sid = sprite_id or str(spec.get("sprite_id") or uid)
     fac = fac_override or str(spec.get("faction") or "any")
-    kind = kind_of(uid, spec, cfg)
+    kind = kind_of(uid, spec, cfg, sprite_id=sid)
     fr = framing_override if framing_override is not None else cfg["framing"][kind]
+    if framing_override is not None:
+        _validate_framing_entry(kind, fr)
     seed = det_seed_crc32(sid)
 
     fig = Image.open(sprite_path).convert("RGBA")
@@ -421,14 +459,24 @@ def make_card(
     f = np.asarray(extract_crop(fig, box, (cw, ch)), dtype=np.float32) / 255.0
     rgb, a_raw, sigma, lap_fg = stylize_figure(f[..., :3], f[..., 3], pr, cfg)
 
+    fade = max(0.05, float(fr.get("fade", 0.25)))
+    fade_end = float(fr.get("fade_end", 1.0))
+    rough_amp = 0.06 if fade_end < 1.0 else 0.07
     yy = np.linspace(0.0, 1.0, ch, dtype=np.float32)[:, None]
-    t = np.clip((1.0 - yy - smooth_noise(ch, cw, seed + 3, 1.0, up=2) * 0.07) / max(0.05, float(fr.get("fade", 0.25))), 0.0, 1.0) ** 1.4
+    t = np.clip((fade_end - yy - smooth_noise(ch, cw, seed + 3, 1.0, up=2) * rough_amp) / fade, 0.0, 1.0) ** 1.4
     alpha = a_raw * t
 
     ys, xs = np.where(alpha > 0.3)
     cx_frac = float(xs.mean() / cw) if len(xs) else 0.5
     cy_fig = float(ys.mean() / ch) if len(ys) else 0.42
-    wash_y = float(fr.get("wash_y", float(cfg.get("wash_default_y", 0.40)) if "fit_w" not in fr else min(0.54, max(0.38, cy_fig))))
+    wash_y = float(
+        fr.get(
+            "wash_y",
+            float(cfg.get("wash_default_y", 0.40))
+            if ("fit_w" not in fr and "crop_w_frac" not in fr)
+            else min(0.54, max(0.38, cy_fig)),
+        )
+    )
     bg, fib, cloud = paper_and_wash(fac, seed, cx_frac, cfg, cy_frac=wash_y, wash_alpha=float(pr["wash_alpha"]))
     yy2, xx2 = np.mgrid[0:ch, 0:cw].astype(np.float32)
 
@@ -537,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, help="Card styling & framing JSON config")
     ap.add_argument("--units", dest="units_json", type=Path, help="Unit catalog JSON path")
     ap.add_argument("--auto-discover", action="store_true", help="Discover units directly from --sprites-dir")
-    ap.add_argument("--sprites-dir", type=Path, required=True, help="Directory holding transparent single-figure idle sprites")
+    ap.add_argument("--sprites-dir", type=Path, required=True, help="Directory holding transparent single-figure idle sprites (use dedicated eye-level card_sources/ if combat sprites are oblique top-down)")
     ap.add_argument("--out-dir", type=Path, required=True, help="Output directory for generated unit cards")
     ap.add_argument("--preset", help="Softness/relief preset key (e.g. S0, S1, S2, S3 or custom key)")
     ap.add_argument("--all-presets", type=Path, help="Also generate every configured preset under <DIR>/<preset>/")

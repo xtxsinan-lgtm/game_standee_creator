@@ -23,6 +23,17 @@
   ],
   "default_preset": "S1",
   "framing": {
+    "beast_bust": {
+      "_note": "Tight upper-body bust crop for large war beasts (head, armor/tusks, rider/crew) with early fade_end hiding lower legs.",
+      "crop_w_frac": [
+        0.36,
+        1.0
+      ],
+      "crop_y0_frac": -0.1,
+      "fade": 0.22,
+      "fade_end": 0.89,
+      "ground": 0.0
+    },
     "cavalry": {
       "crop_h": 0.78,
       "fade": 0.24,

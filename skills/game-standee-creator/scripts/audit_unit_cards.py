@@ -335,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     for uid, spec, v_fac, sid in specs:
         issues: list[str] = []
         fp = find_asset(sid, args.cards_dir)
-        kname = kind_of(uid, spec, cfg)
+        kname = kind_of(uid, spec, cfg, sprite_id=sid)
         row: dict[str, Any] = {
             "bytes": 0,
             "faction": v_fac,

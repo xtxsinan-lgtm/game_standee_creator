@@ -4,13 +4,16 @@ A complete, theme-agnostic engineering playbook for **Total War–style static u
 
 ---
 
-## 1. Single Source of Truth (SSOT) Principle
+## 1. Single Source of Truth (SSOT) & Eye-Level Card Source Separation
 
-Unit cards represent **the exact unit fighting on the battlefield**. Never paint or prompt standalone unit card illustrations separately from combat sprites unless you accept permanent armor/weapon drift:
+Unit cards represent **the exact unit fighting on the battlefield** (same weapon, shield, armor, mount tack, and handedness). However, **camera elevation matters dramatically** at `80×120` card size:
 
-- **Input**: `<sprites_dir>/<sprite_id>_idle.(webp|png)` (single transparent RGBA figure, consistent facing direction — conventionally facing right) + unit catalog JSON (`sprite_id`, `faction`, `kind`, `horses`, optional `sprite_id_by_faction` for faction-reskinned siege equipment such as shared battering rams / scaling ladders).
+- **Eye-Level / 3/4 Standee Rule (Empirical Lesson)**: Eye-level or low 3/4 side portraits read dramatically clearer on vertical unit cards than **30°–40° oblique top-down combat sprite cutouts**. Top-down sprites squash vertical torso stature, hide faces under helmet brims, and compress mounts/vehicles into awkward overhead silhouettes.
+- **When Combat Sprites Are Eye-Level**: Point `--sprites-dir` directly at shipped `combat/units/<sprite_id>_idle.(webp|png)` for zero-maintenance SSOT.
+- **When Combat Sprites Upgrade to Oblique Top-Down Angles**: Decouple `--sprites-dir` to a dedicated eye-level **`card_sources/<sprite_id>_idle.(webp|png)`** directory (and require an explicit opt-in flag if cutting from oblique combat sprites so routine rebuilds never overwrite eye-level cards). Whenever combat sprite equipment changes (e.g., quiver/bowcase position, held vs slung weapons, mount barding vs unarmored horse), update the corresponding eye-level master in `card_sources/` and re-render cards in the same PR so equipment parity stays locked.
+- **Input & Faction Variants**: Single transparent RGBA figure (conventionally facing right) + unit catalog JSON (`sprite_id`, `faction`, `kind`, `horses`, optional `sprite_id_by_faction` for faction-reskinned siege equipment such as shared battering rams / scaling ladders). When multiple factions share a `sprite_id` across entries, pin canonical wash faction via sprite prefix/metadata rather than relying on alphabetical iteration order.
 - **Output**: `<out_dir>/<sprite_id>.webp` at `2×` HiDPI native resolution (e.g. `160×240`, displayed at `80×120` in the bottom army card bar).
-- **Pre-Flight Check**: Before cutting or batch-resyncing cards, confirm your `git worktree` / branch points to the **latest** commit containing upstream `idle` sprite updates. Run `audit_unit_cards.py --check-mtime` to catch stale cuts immediately.
+- **Pre-Flight Check**: Before cutting or batch-resyncing cards, confirm your `git worktree` / branch points to the **latest** commit containing upstream sprite updates. Run `audit_unit_cards.py --check-mtime` to catch stale cuts immediately.
 - **Backup Rule**: Before overwriting existing production cards, archive the active folder with metadata preserved (`cp -p` / `shutil.copy2`).
 
 ---
@@ -56,25 +59,48 @@ When a polearm sprite has a long vertical empty shaft (e.g. `197×480` sprite wi
 - **Option B — Full Weapon Tip (`crop_h=1.20, head_pad=0.39, wash_y=0.58`)**: captures the entire polearm blade, **but** shrinks the soldier to half height, pushes the head down near the bottom troop-count gradient, and causes `start.html`'s top `76px` crop to display almost only a stick!
 - **Rule**: Never silently choose Option B. Always pass `--slot-crop 80.8x76:top` to `audit_unit_cards.py` and render **both** options in `make_card_bench.py --alt-framing` for explicit user approval.
 
-### 3.3 Cavalry (`horse: true`, Explicit `head_x` & `nose_x`)
+### 3.3 Cavalry (`horse: true`, Explicit `head_x`, `nose_x` & Chest-Level `fade_end`)
 Naive formulas using `percentile(xs, 98)` and a loose `cx = hx + 0.20*w` clip protruding horse noses on the right border whenever the mount stretches forward.
 
 Use explicit left/right anchor targets:
 1. Scan the horse-head vertical band: `[top + 0.22*H_body, top + 0.58*H_body]` and compute `horse_x = xs.max()`.
-2. Guarantee both rider head sits at fraction `head_x` (`0.28–0.30`) and horse nose sits at `<= nose_x` (`0.94–0.95 < 1.0`):
+2. Guarantee rider head sits at fraction `head_x` (`0.28–0.30`, keeping `head_x >= 0.28` so helmets clear any top-left ~`17×17` unit-class badge) and horse nose sits at `<= nose_x`:
    $$w = \max\!\left(h \cdot A,\; \frac{\text{horse\_x} - \text{head\_cx}}{\max(0.35,\; \text{nose\_x} - \text{head\_x})}\right)$$
    $$h = w / A,\quad x_0 = \text{head\_cx} - w \cdot \text{head\_x},\quad y_0 = \text{top} - h \cdot \text{head\_pad}$$
-3. Config loader fails closed unless `0 < head_x < nose_x <= 1.0`.
+3. Two proven production modes:
+   - **Conservative full-mount baseline**: `crop_h = 0.78–0.82`, `head_x = 0.28–0.30`, `nose_x = 0.94–0.95`, `fade = 0.24–0.25`.
+   - **Infantry-scale zoomed cavalry bust (recommended for row parity)**: `crop_h = 0.58`, `head_pad = 0.09–0.11`, `head_x = 0.28–0.29`, `nose_x = 1.02`, `fade = 0.38`, `fade_end = 0.96`. Zooms the rider and horse chest/neck/head up to match adjacent infantry bust scale, while the chest-level fade (`fade_end = 0.96`, `fade = 0.38`) dissolves hind and lower legs cleanly into the paper backing.
+4. Config loader fails closed unless `0 < head_x < nose_x <= 1.05` (always verify muzzle clearance visually and via `audit_unit_cards.py` right-edge contact).
 
 ### 3.4 Vehicles, Chariots & Wide Siege Engines (`fit_w`, `use_alpha_box`, `ground`)
 Bottom-aligning a wide low-slung battering ram or catapult inside a tall `2:3` vertical card leaves **`44.2%–54.2%` empty blank paper at the top** and clips ram heads when `body_mass` erodes thin beams.
 
-Solution:
+When showing a complete symmetric machine:
 1. Enable `use_alpha_box: true` (threshold `alpha > 80`) for siege engines so wooden ladders, catapult arms, and ram heads define the true horizontal/vertical bounds.
 2. Size width from span: $w = (\text{right} - \text{left}) \cdot \text{fit\_w}$, $h = w / A$.
 3. Anchor from the **top** with comfortable breathing room (`top_frac = 0.22–0.24`), clamped so the bottom never exits past `95%` of card height (`if bot - y0 > 0.95 * h: y0 = bot - 0.95 * h`). This keeps wide engines clear of the bottom troop-count bar and cuts top void from `44.2%–54.2%` down to **`22.1%–24.2%`**.
 4. Reduce bottom fade (`fade = 0.10`) so wheels and operator boots stay intact.
 5. Add a **soft elliptical grounding shadow** (`ground = 0.18–0.26`) centered beneath the 99th-percentile bottom contact band (`exp(-d * 1.8) * ground`), eliminating the floating-sticker illusion.
+
+### 3.5 Normalized Fractional Crop (`crop_w_frac`, `crop_y0_frac`) & Early Dissolve (`fade_end`) — Non-Infantry Alignment Taxonomy
+Whole-silhouette `fit_w` framing still shrinks large beasts, horse-drawn wagons, multi-crew artillery, and long siege engines relative to bust-framed infantry cards in the same army bar. Use direct normalized fractional framing + early vertical fade (`fade_end < 1.0`) to isolate the iconic focal silhouette at infantry-matched scale:
+
+- **Crop box math**:
+  $$x_0 = W_{\text{src}} \cdot f_{x0},\quad x_1 = W_{\text{src}} \cdot f_{x1},\quad y_0 = H_{\text{src}} \cdot f_{y0},\quad y_1 = y_0 + \frac{x_1 - x_0}{A}$$
+  Values `fx0 < 0`, `fx1 > 1`, or `crop_y0_frac < 0` are legal and automatically padded with transparent canvas via `extract_crop()`. Config validation fails closed unless `crop_w_frac` has 2 finite numbers with `fx1 > fx0`.
+- **Early vertical dissolve (`fade_end`)**:
+  $$t(y) = \operatorname{clip}\!\left(\frac{\text{fade\_end} - y - r \cdot a_{\text{rough}}}{\max(0.05, \text{fade})},\; 0,\; 1\right)^{1.4}$$
+  where $a_{\text{rough}} = 0.06$ when $\text{fade\_end} < 1.0$ (else $0.07$ when omitted/`1.0`, preserving 100% byte parity for legacy cards). Setting `fade_end < 1.0` cleanly dissolves lower legs/undercarriage before the bottom HUD troop bar.
+- **Auto wash tracking & per-variant lookup**: When `crop_w_frac` is active and `wash_y` is omitted, faction wash vertically tracks the cropped subject (`clamp(cy_fig, 0.38, 0.54)`). `kind_of()` checks `sprite_id` first, then `unit_id`, then class rules, so faction-reskinned variants sharing one `unit_id` (via `sprite_id_by_faction`) can specify per-sprite `crop_w_frac` bounds.
+
+| Non-Infantry Class | Recommended Framing Strategy | Typical Parameters |
+| :--- | :--- | :--- |
+| **Cavalry (bust-aligned)** | Zoom rider + horse head/neck/chest to infantry scale; clear top-left badge; hide lower/hind legs | `horse: true, crop_h: 0.58, head_pad: 0.09–0.11, head_x: 0.28–0.29, nose_x: 1.02, fade: 0.38, fade_end: 0.96` |
+| **Large War Beasts (elephants / monsters)** | Tight upper bust of head, tusks/armor, handler & howdah crew; dissolve bulky legs completely | `crop_w_frac: [0.36, 1.005], crop_y0_frac: -0.10, fade: 0.22, fade_end: 0.89, ground: 0.0` |
+| **Wagons / Chariots / Drawn Vehicles** | Crop strictly to the **vehicle body**; exclude draft horses & empty shafts; clean trapped white spoke pixels in source | `crop_w_frac: [-0.01, 0.49–0.50], crop_y0_frac: -0.04..-0.18, fade: 0.16–0.18, ground: 0.16–0.20` |
+| **Artillery / Trebuchets / Catapults** | Crop to **core timber frame, arm & ropes** (~1.9× larger) rather than shrinking to include distant outer crew | `crop_w_frac: [0.175, 0.708], crop_y0_frac: -0.16, fade: 0.14, ground: 0.22` |
+| **Battering Rams / Assault Engines** | Zoom onto **ram head, front wheel, roof & front 2 complete crew** | `crop_w_frac: [0.46–0.48, 1.01], crop_y0_frac: -0.09, fade: 0.14, ground: 0.22` |
+| **Scaling Ladders / Deployable Props** | **Never use flat ground-resting idle poses**; source a **raised diagonal deploy/clash pose** and crop lower-mid rungs + bracing crew | `crop_w_frac: [0.34–0.35, 0.70–0.71], crop_y0_frac: 0.39–0.44, fade: 0.18, ground: 0.16` |
 
 ---
 

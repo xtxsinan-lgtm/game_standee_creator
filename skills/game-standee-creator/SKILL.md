@@ -14,6 +14,10 @@ description: >-
 
 # Game Standee Creator (Unit Cards & Character Portraits)
 
+> **Pipeline Repo**: `game_standee_creator`
+> - **Sync-before-use**: Sync from upstream `game_standee_creator` (or install via `install.py`) before running unit card or portrait production in any downstream game repo.
+> - **Upstream-only iteration**: All generic pipeline upgrades, framing/softening/keying fixes, review benches, and QA improvements MUST land in `game_standee_creator` first — never fork ad-hoc copies in downstream game repos.
+
 Self-contained AI Agent Skill + deterministic Python CLI + standalone HTML5 A/B review benches for **static 2D standee assets**: **Unit Cards (兵牌)** and **Character Bust Portraits / Standees (武将/人物半身立绘)**.
 
 > **Scope Boundary vs Sibling Skills**
@@ -32,7 +36,7 @@ Self-contained AI Agent Skill + deterministic Python CLI + standalone HTML5 A/B 
 
 ## 0. Six Non-Negotiable Iron Laws
 
-1. **SSOT Derivation for Unit Cards**: Always cut unit cards directly from the **shipped, up-to-date** single-figure transparent `idle` sprite (`<sprite_id>_idle.*`). Verify upstream commit/mtime before cutting so stale worktrees never re-introduce retired characters (e.g. legacy bearded vs clean-shaven sprite).
+1. **SSOT Equipment Parity & Eye-Level Card Source Rule**: Keep unit card weapons, armor, shields, and handedness strictly synced with shipped combat units — **and keep card source masters at eye-level / 3/4 view**. Eye-level standee cards read dramatically better than 35° oblique top-down combat sprite cutouts (which squash torsos, shrink faces, and foreshorten mounts/vehicles). When combat sprites use an oblique top-down angle, decouple `--sprites-dir` into a dedicated eye-level `card_sources/` directory (with explicit opt-in for oblique combat cuts) and re-sync matching `card_sources/` masters whenever combat gear changes. Verify upstream commit/mtime before cutting so stale worktrees never re-introduce retired versions.
 2. **Strict Visual Preference Isolation**: Any painterly/soft-focus/atmospheric-bloom preset (`S1`–`S3`) applied to **unit cards** stays **strictly inside `cards/`**. Never leak it onto world maps, UI icons, city panoramas, combat sprites, or character portraits.
 3. **Two-Step Rule for Character Portraits**: Never blind-generate a full roster (e.g. 20–60+ characters) in one shot. **Step 1**: pick **6 diverse cross-faction pilots** (covering roles, genders, ages, tall crowns/helmets vs bare heads, and severe/moderate/style-only audit grades) → run generate → frame/key → audit → HTML bench approval. **Step 2**: batch the remainder at `--concurrency <= 2` (prevents HTTP 429 & host load).
 4. **Lint Specs Before Burning Quota**: Run `lint_portrait_spec.py` before generating a single image to purge era anachronisms, style-drift triggers (`ligne-claire`, `cel-shading`, `glossy`), duplicate names/keys, and roster role drift.
@@ -95,12 +99,15 @@ Formula: `sigma = min(max_sigma, base_sigma * (max(400, lap_fg) / ref_lap) ** ga
 | **S2** | `0.47 / 0.65` | `0.19` | `0.17` | `0.18` | **Recommended default** for hand-painted historical ink cards |
 | **S3** | `0.68 / 0.92` | `0.28` | `0.24` | `0.21` | Heavy painterly haze & stronger antique vignette |
 
-### Framing Rules Summary
+### Framing Rules Summary (Infantry & Non-Infantry Scale Alignment)
 - **Infantry**: `crop_h`, `head_pad` (~`0.07`), `cx_bias` (positive shifts framing forward toward weapon).
 - **Tall Polearms**: When a vertical shaft leaves `>80–110 px` blank above the helmet, **never blindly shrink the soldier** — check secondary top-aligned UI slots (`object-position: center top`, e.g. `80.8×76`), build a **dual-composition spotlight** (`--alt-framing`), and let the user pick.
-- **Cavalry (`horse: true`)**: Always enforce explicit `(head_x, nose_x)` with `nose_x <= 0.95` so horse noses never clip on the right edge.
-- **Vehicles & Siege (`fit_w`)**: Set `use_alpha_box: true`, `top_frac: 0.22..0.24`, and `ground: 0.18..0.26` (soft elliptical grounding shadow) to eliminate `44%–54%` top voids and floating sticker artifacts.
-- **`body_mass` kernel lock**: Changing opening kernel size (`5 → 11` across `height >= 280`) shifts horizontal centers silently; pin `body_mass.kernel_size` explicitly in config when mixing legacy cuts.
+- **Cavalry (`horse: true`)**: Enforce explicit `(head_x, nose_x)` with `head_x >= 0.28` (clearing top-left class badges). Use `nose_x <= 0.95` for full-mount baseline, or **infantry-scale zoomed bust** (`crop_h ~ 0.58`, `head_x = 0.28–0.29`, `nose_x ~ 1.02` up to `1.05` keeping muzzle intact, `fade ~ 0.38`, `fade_end ~ 0.96` chest-level fade hiding lower/hind legs).
+- **Large War Beasts (`crop_w_frac` + `fade_end`)**: Tight upper bust crop (`crop_w_frac ~ [0.36, 1.005]`, `crop_y0_frac ~ -0.10`, `fade ~ 0.22`, `fade_end ~ 0.89`, `ground: 0.0`) framing head, tusks/armor, and rider/crew while fading out bulky legs.
+- **Wagons / Chariots / Drawn Vehicles**: Crop strictly to the **vehicle body** (`crop_w_frac ~ [-0.01, 0.49–0.50]`, `crop_y0_frac ~ -0.04..-0.18`, `ground ~ 0.16–0.20`), excluding draft animals and long empty shafts; clean trapped opaque pixels between wheel spokes in source masters.
+- **Artillery & Siege Engines**: Crop artillery/trebuchets to the **core timber frame & ropes** (`crop_w_frac ~ [0.175, 0.708]`, `crop_y0_frac ~ -0.16`, ~1.9× larger than full-crew wide view) and battering rams to the **ram head, front wheel, roof & front crew** (`crop_w_frac ~ [0.46–0.48, 1.01]`, `crop_y0_frac ~ -0.09`). Or use `fit_w` + `use_alpha_box: true`, `top_frac: 0.22..0.24`, `ground: 0.18..0.26` for symmetric full-engine layouts.
+- **Scaling Ladders & Tall Deployable Props**: Never cut flat ground-resting idle poses (they collapse into thin sticks). Source a **raised diagonal deploy/clash pose** and crop lower-mid rungs + bracing soldiers via `crop_w_frac ~ [0.34–0.35, 0.70–0.71]`, `crop_y0_frac ~ 0.39–0.44`.
+- **Per-Variant Framing & `body_mass` Lock**: `kind_of()` resolves `sprite_id` first, then `unit_id`, then class rules so faction variants sharing one `unit_id` can carry distinct `crop_w_frac` bounds. Pin `body_mass.kernel_size` explicitly when mixing legacy `1×`/`2×` cuts.
 
 ---
 
@@ -169,7 +176,7 @@ python3 scripts/make_portrait_bench.py \
 | Unit card byte determinism | Exact SHA-256 match (`--check` exit `0`) | `build_unit_cards.py --check` |
 | Unit card sharpness spread | Laplacian `max / min <= 3.0×` (production `S2`: `1.90×`) | `audit_unit_cards.py` |
 | Unit card top whitespace | `<= 32%` (siege target: `22%–24%`) | `audit_unit_cards.py` |
-| Cavalry horse nose clip | `nose_x <= 0.95`, right-edge contact clean | `build_unit_cards.py` + `audit_unit_cards.py` |
+| Cavalry horse nose clip | `nose_x <= 0.95` (full) or `<= 1.02–1.05` (zoomed bust), right-edge contact clean | `build_unit_cards.py` + `audit_unit_cards.py` |
 | Portrait spec integrity | `0` duplicate keys, sorted keys, `0` forbidden terms | `lint_portrait_spec.py` |
 | Portrait eye-line span | `<= 0.020` (production solved: `0.0000`) | `audit_portraits.py` |
 | Portrait face-size ratio | `max / min <= 1.42×` (production: `1.09×`), `[0.130, 0.192]` | `audit_portraits.py` |
